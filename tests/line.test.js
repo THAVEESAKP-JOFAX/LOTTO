@@ -380,3 +380,22 @@ test('เลขประจำวัน: ปุ่มเลือกวันค
   const [sun] = await handleEvent(ev('เลขประจำวันอาทิตย์'), 'https://site.test');
   assert.match(sun.altText, /คนเกิดวันอาทิตย์\nเลขประจำวัน 1 · ศรี 4 · เดช 3/);
 });
+
+test('พิมพ์ "เลข 06" → ตรวจกับงวดล่าสุด + ทดสอบเลข (ไม่ตอบว่าไม่พบคำสั่ง)', async () => {
+  const { handleEvent } = await import('../netlify/functions/line-webhook.mjs');
+  const ev = (text) => ({ type: 'message', replyToken: 'r', source: { type: 'group', groupId: 'Cabc' }, message: { type: 'text', text } });
+  const last = draws.at(-1);
+  for (const t of [`เลข ${last.last2}`, `เลข${last.last2}`, `เลข ${last.last2} ออกไหม`, `เลข ${last.last2} ไหม`]) {
+    const r = await handleEvent(ev(t), 'https://site.test');
+    assert.equal(r.length, 2, t);
+    assert.match(r[0].altText, /ตรวจรางวัล|ถูก/, t);
+    assert.match(r[1].text, new RegExp(`ทดสอบเลข ${last.last2}`), t);
+  }
+  const six = await handleEvent(ev(`เลข ${last.first}`), 'https://site.test');
+  assert.equal(six.length, 1); assert.match(six[0].altText, /ถูก|ตรวจรางวัล/);
+  const bad = await handleEvent(ev('เลข 5'), 'https://site.test');
+  assert.match(bad[0].text, /2, 3 หรือ 6 หลัก/);
+  // คำสั่งเดิมที่ขึ้นต้นด้วย "เลข" ต้องไม่เปลี่ยน
+  assert.match((await handleEvent(ev('เลข2ตัว'), 'https://site.test'))[0].altText, /เลขท้าย 2 ตัว/);
+  assert.match((await handleEvent(ev('เลขประจำวัน จันทร์'), 'https://site.test'))[0].altText, /จันทร์/);
+});

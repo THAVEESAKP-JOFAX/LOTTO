@@ -206,6 +206,15 @@ async function handleSingle(ev, siteUrl, settings = null) {
     const draws = await loadDraws(siteUrl);
     return [{ type: 'text', text: checkText(draws, check[1]) }];
   }
+  // พิมพ์เลขตรง ๆ: "เลข 06" / "เลข 123 ไหม" → ตรวจกับงวดล่าสุด + ทดสอบเลข (6 หลัก = ตรวจสลาก)
+  const askNum = compact.match(/^เลข([0-9๐-๙]+)(?:ออกไหม|ถูกไหม|ถูกมั้ย|ออกมั้ย|ไหม|มั้ย)?$/);
+  if (askNum) {
+    const n = parseNumbers(askNum[1])[0];
+    if (!n) return [{ type: 'text', text: 'พิมพ์เลข 2, 3 หรือ 6 หลัก เช่น "เลข 48" "เลข 123" หรือ "เลข 011781"' }];
+    const draws = await loadDraws(siteUrl);
+    const ticket = ticketCheckMessage(draws, [n], null, siteUrl);
+    return n.length === 6 ? [ticket] : [ticket, { type: 'text', text: checkText(draws, n) }];
+  }
   // ทั้งเดือน: "งวดเดือนธันวา", "งวด ธ.ค. 69", "ผลงวดเดือนตุลาคม 2569"
   const monthAsk = compact.match(/^(?:ผล|เลข|หวย)?(?:งวด(?:ประจำ)?(?:เดือน)?|เดือน)([ก-๙.]+?)(\d{2,4})?$/);
   const askedMonth = monthAsk && parseBirthMonth(monthAsk[1]);
