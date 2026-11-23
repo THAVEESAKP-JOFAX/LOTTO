@@ -110,7 +110,7 @@ export function picksMessage(drawDate, draws, siteUrl, settings = DEFAULT_SETTIN
     row('เลขหน้า 3 ตัว', picks.front3.join('  ')),
     row('สลาก 6 หลัก', picks.first.join('  ')),
   ];
-  const alt = `🧠 เลขแนะนำจาก LOTTO-THAI งวด ${thDate(drawDate)}\n2 ตัว: ${picks.last2.join(' ')}\n3 ตัวท้าย: ${picks.last3.join(' ')}\n` +
+  const alt = `เลขแนะนำจาก LOTTO-THAI งวด ${thDate(drawDate)}\n2 ตัว: ${picks.last2.join(' ')}\n3 ตัวท้าย: ${picks.last3.join(' ')}\n` +
     `3 ตัวหน้า: ${picks.front3.join(' ')}\n6 หลัก: ${picks.first.join(' ')}`;
   return flex(alt, bubble(`งวด ${thDate(drawDate)}`, body));
 }
@@ -394,7 +394,7 @@ export function checkText(draws, raw) {
       const h = g.history;
       lines.push(`10 ปีออก ${h.count} ครั้ง (คาดหวัง ${h.expected.toFixed(1)})${h.lastSeen ? ` · ล่าสุด ${thDate(h.lastSeen)}` : ''}`);
     }
-    lines.push(`คะแนนจาก bot เฉลี่ย ${avg}/100 · สูงสุด ${g.bots[0].icon} ${g.bots[0].name} ${Math.round(g.bots[0].percentile * 100)}`);
+    lines.push(`คะแนนจาก bot เฉลี่ย ${avg}/100 · สูงสุด ${g.bots[0].name} ${Math.round(g.bots[0].percentile * 100)}`);
     lines.push(`ถ้าซื้อทุกงวด: ${g.buy.profit >= 0 ? '+' : '−'}฿${Math.abs(g.buy.profit).toLocaleString('th-TH')} (ถูก ${g.buy.wins} ครั้ง)`);
   }
   return lines.join('\n');

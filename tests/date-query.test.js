@@ -18,7 +18,7 @@ test('parseDrawDate รองรับหลายรูปแบบ ทั้�
 });
 
 test('drawQuery: งวดในอนาคต → เลข bot, งวดที่ออกแล้ว → ผล, วันที่ไม่มีงวด → บอกงวดถัดไป', () => {
-  const kinds = (msgs) => msgs.map((m) => (m.type === 'text' ? 'note' : m.altText.startsWith('🧠') ? 'picks' : 'result'));
+  const kinds = (msgs) => msgs.map((m) => (m.type === 'text' ? 'note' : m.altText.startsWith('เลขแนะนำ') ? 'picks' : 'result'));
   assert.deepEqual(kinds(drawQuery(draws, '2026-11-01', { today })), ['picks']);
   assert.deepEqual(kinds(drawQuery(draws, '2026-10-16', { today })), ['result']);
   const noDraw = drawQuery(draws, '2026-11-02', { today });
