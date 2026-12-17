@@ -188,6 +188,14 @@ test('webhook: เลข2ตัว / เลข3ตัว / เลขลอยบ
   assert.match(both[0].altText, /เลขลอยบน/);
   assert.match(both[1].altText, /เลขลอยล่าง/);
   assert.match((await ask('ลอยล่าง'))[0].altText, /เลขลอยล่าง/);
+  const top = await ask('เลขบน');
+  assert.equal(top.length, 2);
+  assert.match(JSON.stringify(top[0]), /3 ตัวบน/);
+  assert.match(JSON.stringify(top[1]), /2 ตัวบน/);
+  const bottom = await ask('เลขล่างครับ');
+  assert.equal(bottom.length, 2);
+  assert.match(bottom[0].altText, /เลขท้าย 2 ตัว/);
+  assert.match(JSON.stringify(bottom[1]), /2 ตัวล่าง/);
   const last = draws.at(-1);
   const prev = draws.at(-2);
   const t = await ask(`ตรวจรางวัล ${last.first}`);

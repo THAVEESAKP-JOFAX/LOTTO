@@ -20,6 +20,9 @@ const NEXT_DRAW_COMMANDS = [
   [/^(เลข3ตัว|3ตัว|เลขสามตัว|สามตัว)$/, (date, draws, s) => [threeDigitMessage(date, draws, s)]],
   [/^(เลขลอยบน|ลอยบน|เลขวิ่งบน|วิ่งบน)$/, (date, draws, s) => [floatMessage('top', date, draws, s)]],
   [/^(เลขลอยล่าง|ลอยล่าง|เลขวิ่งล่าง|วิ่งล่าง)$/, (date, draws, s) => [floatMessage('bottom', date, draws, s)]],
+  // เลขบน = 3 ตัวบน + 2 ตัวบน (ท้ายรางวัลที่ 1) · เลขล่าง = เลขท้าย 2 ตัว
+  [/^(เลขบน|บน|ตัวบน|หวยบน|เลขตัวบน)$/, (date, draws) => [probabilityMessage('top3', draws), probabilityMessage('top2', draws)]],
+  [/^(เลขล่าง|ล่าง|ตัวล่าง|หวยล่าง|เลขตัวล่าง)$/, (date, draws, s) => [twoDigitMessage(date, draws, s), probabilityMessage('bottom2', draws)]],
   [/^(เลขลอย|ลอย|เลขวิ่ง|วิ่ง)$/, (date, draws, s) => [floatMessage('top', date, draws, s), floatMessage('bottom', date, draws, s)]],
 ];
 
@@ -45,7 +48,7 @@ export function cleanCommand(message) {
 // LINE ตอบได้ครั้งละไม่เกิน 5 ข้อความ จึงรวมการ์ดเป็น carousel (ไม่เกิน 12 การ์ดต่อข้อความ)
 const MAX_LINES = 12;
 // คำสั่งที่ใช้แนะนำเมื่อพิมพ์ผิด
-const KNOWN_COMMANDS = ['เลขเด็ด', 'เลข2ตัว', 'เลข3ตัว', 'เลขลอย', 'เลขลอยบน', 'เลขลอยล่าง', '3ตัวหน้า', '3ตัวท้าย', '3ตัวบน',
+const KNOWN_COMMANDS = ['เลขเด็ด', 'เลข2ตัว', 'เลข3ตัว', 'เลขบน', 'เลขล่าง', 'เลขลอย', 'เลขลอยบน', 'เลขลอยล่าง', '3ตัวหน้า', '3ตัวท้าย', '3ตัวบน',
   '2ตัวบน', '2ตัวล่าง', '4ตัวบน', '5ตัวบน', 'ผลหวย', 'ตรวจรางวัล', 'เลขประจำวัน', 'เลขเดือนเกิด', 'เลขปีเกิด', 'ทำนายฝัน', 'ข่าวดัง', 'คำสั่ง'];
 const POPULAR = ['เลขเด็ด', 'ผลหวย', 'ตรวจรางวัล', '3ตัวบน', '2ตัวล่าง', 'เลขลอย', 'ทำนายฝัน', 'คำสั่ง'];
 const editDistance = (a, b) => {
