@@ -2,7 +2,7 @@
 // ตั้ง Webhook URL ใน LINE Developers เป็น https://<เว็บ>/api/line/webhook
 import { verifySignature, reply, markAsRead } from '../lib/line.mjs';
 import { loadDraws } from '../lib/data.mjs';
-import { picksMessage, resultMessage, checkText, twoDigitMessage, threeDigitMessage, topBottomMessage, floatMessage, ticketCheckMessage, drawQuickReply, luckyDayMessage, birthMonthMessage, birthYearMessage, newsMessage, dreamMessage, probabilityMessage, PROB_COMMAND_KIND, helpMessage, BIRTH_HELP, TICKET_HELP, HELP_TEXT } from '../../src/lib/line-messages.js';
+import { picksMessage, resultMessage, checkText, twoDigitMessage, threeDigitMessage, topBottomMessage, drawDayMessage, floatMessage, ticketCheckMessage, drawQuickReply, luckyDayMessage, birthMonthMessage, birthYearMessage, newsMessage, dreamMessage, probabilityMessage, PROB_COMMAND_KIND, helpMessage, BIRTH_HELP, TICKET_HELP, HELP_TEXT } from '../../src/lib/line-messages.js';
 import { getSettings, recordActivity, getActivity } from '../lib/settings.mjs';
 import { loadNews } from '../lib/news.mjs';
 import { parseNumbers } from '../../src/lib/ticket-check.js';
@@ -49,7 +49,7 @@ export function cleanCommand(message) {
 const MAX_LINES = 12;
 // คำสั่งที่ใช้แนะนำเมื่อพิมพ์ผิด
 const KNOWN_COMMANDS = ['เลขเด็ด', 'เลข2ตัว', 'เลข3ตัว', 'เลขบน', 'เลขล่าง', 'เลขลอย', 'เลขลอยบน', 'เลขลอยล่าง', '3ตัวหน้า', '3ตัวท้าย', '3ตัวบน',
-  '2ตัวบน', '2ตัวล่าง', '4ตัวบน', '5ตัวบน', 'ผลหวย', 'ตรวจรางวัล', 'เลขประจำวัน', 'เลขวันหวยออก', 'เลขเดือนเกิด', 'เลขปีเกิด', 'ทำนายฝัน', 'ข่าวดัง', 'คำสั่ง'];
+  '2ตัวบน', '2ตัวล่าง', '4ตัวบน', '5ตัวบน', 'ผลหวย', 'ตรวจรางวัล', 'เลขประจำวัน', 'เลขวันหวยออก', 'วันหวยออก', 'เลขเดือนเกิด', 'เลขปีเกิด', 'ทำนายฝัน', 'ข่าวดัง', 'คำสั่ง'];
 const POPULAR = ['เลขเด็ด', 'เลขบน', 'เลขล่าง', 'ผลหวย', 'ตรวจรางวัล', 'เลขลอย', 'ทำนายฝัน', 'คำสั่ง'];
 const editDistance = (a, b) => {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...new Array(b.length).fill(0)]);
@@ -167,7 +167,11 @@ async function handleSingle(ev, siteUrl, settings = null) {
     return [be ? birthYearMessage(be) : BIRTH_HELP.year];
   }
   // เลขมงคลของวันที่ออกรางวัลงวดถัดไป: "เลขวันที่หวยออก", "เลขวันหวยออก", "วันหวยออก"
-  if (/^(?:เลข)?(?:มงคล)?(?:ประจำ)?วัน(?:ที่)?(?:หวย|สลาก|ลอตเตอรี่|ล็อตเตอรี่)?ออก(?:หวย|รางวัล)?$/.test(compact) && /หวย|สลาก|ตเตอรี่|รางวัล/.test(compact)) {
+  // วันออกรางวัลงวดถัดไป: "วันที่หวยออก", "หวยออกวันไหน", "งวดหน้าออกวันไหน"
+  if (/^(?:วัน(?:ที่)?(?:หวย|สลาก)ออก|วันออก(?:หวย|รางวัล|สลาก)|(?:หวย|สลาก)(?:งวดหน้า)?ออกวัน(?:ไหน|อะไร|ที่)(?:เท่าไร|เท่าไหร่)?|(?:หวย|สลาก)(?:งวดหน้า)?ออกเมื่อ(?:ไร|ไหร่)|(?:หวย)?งวด(?:หน้า|ถัดไป)(?:ออก)?(?:วันไหน|วันที่|เมื่อไร|เมื่อไหร่)?)$/.test(compact)) {
+    return [drawDayMessage(await loadDraws(siteUrl), todayInThailand())];
+  }
+  if (/^เลข(?:มงคล)?(?:ประจำ)?วัน(?:ที่)?(?:หวย|สลาก|ลอตเตอรี่|ล็อตเตอรี่)?ออก(?:หวย|รางวัล)?$/.test(compact) && /หวย|สลาก|ตเตอรี่|รางวัล/.test(compact)) {
     const draws = await loadDraws(siteUrl);
     const date = upcomingDraw(draws.at(-1).date, todayInThailand());
     const day = dayOf(date);

@@ -13,6 +13,7 @@ import { interpretDream, POPULAR_DREAMS } from './dream.js';
 import { probabilityStats, PROB_KINDS } from './probability.js';
 import { DEFAULT_SETTINGS } from './settings.js';
 import { LOCKED_PICKS } from './locked-picks.js';
+import { upcomingDraw, nextDrawDate } from './schedule.js';
 
 const C = {
   top: '#2196f3', bottom: '#1565c0', text: '#ffffff', muted: '#d3e8ff', hi: '#ffe082', good: '#b9f6ca', line: '#64b5f6',
@@ -210,6 +211,31 @@ export function ticketCheckMessage(draws, tickets, date = null, siteUrl = '') {
 }
 
 // คำสั่ง "เลขประจำวัน [วันเกิด]" — เลขมงคลตามหลักทักษา + ปุ่มเลือกวันเกิดอื่น
+// คำสั่ง "วันที่หวยออก" / "หวยออกวันไหน" — วันออกรางวัลงวดถัดไป + นับถอยหลัง + งวดต่อ ๆ ไป
+export function drawDayMessage(draws, today) {
+  const next = upcomingDraw(draws.at(-1).date, today);
+  const after = [];
+  for (let d = next; after.length < 3;) { d = nextDrawDate(d); after.push(d); }
+  const days = Math.round((Date.parse(next + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 864e5);
+  const countdown = days <= 0 ? 'วันนี้หวยออก' : days === 1 ? 'พรุ่งนี้หวยออก' : `อีก ${days} วัน`;
+  const longDate = (iso) => new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(iso + 'T00:00:00Z'));
+  const body = [
+    text(longDate(next), { color: C.hi, size: 'xl', weight: 'bold', align: 'center', margin: 'lg' }),
+    text(countdown, { size: 'md', weight: 'bold', align: 'center', margin: 'sm' }),
+    { type: 'separator', margin: 'lg', color: C.line },
+    text('งวดต่อ ๆ ไป', { color: C.muted, size: 'xs', margin: 'md' }),
+    ...after.map((d) => row(new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z')),
+      new Intl.DateTimeFormat('th-TH', { weekday: 'long', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z')), { size: 'sm', weight: 'regular' })),
+    text('ตามกำหนดปกติ (วันที่ 1 และ 16 ของเดือน) · กองสลากอาจเลื่อนวันตามประกาศ', { size: 'xxs', color: C.muted, margin: 'md' }),
+  ];
+  return {
+    ...flex(`หวยออกงวดถัดไป ${longDate(next)} (${countdown})`, bubble('งวดถัดไป', body, 'วันหวยออก')),
+    quickReply: { items: ['เลขวันหวยออก', 'เลขเด็ด', 'เลขบน', 'เลขล่าง', 'ผลหวย']
+      .map((t) => ({ type: 'action', action: { type: 'message', label: t, text: t } })) },
+  };
+}
+
 // opts.title / opts.subtitle ใช้กับคำสั่ง "เลขวันหวยออก" (เลขมงคลของวันที่ออกรางวัลงวดถัดไป)
 export function luckyDayMessage(day, isToday = false, opts = {}) {
   const l = luckyNumbers(day);
@@ -429,4 +455,4 @@ export const helpMessage = () => ({
 });
 export const HELP_TEXT =
   'คำสั่ง LOTTO-THAI\n• "เลขเด็ด" — เลขแนะนำจาก LOTTO-THAI สำหรับงวดถัดไป\n• "เลข2ตัว" — เลขท้าย 2 ตัว\n• "เลข3ตัว" — เลขท้าย 3 ตัว + เลขหน้า 3 ตัว\n' +
-  '• "เลขบน" — 3 ตัวบน 3 เลข · "เลขล่าง" — 2 ตัวล่าง 3 เลข\n• "เลขลอย" (หรือ "เลขลอยบน" / "เลขลอยล่าง") — เลขวิ่งหลักเดียว\n• "3ตัวบน" "3ตัวหน้า" "3ตัวท้าย" "2ตัวบน" "2ตัวล่าง" "4ตัวบน" "5ตัวบน" — ความน่าจะเป็นและสถิติ\n• "เลขประจำวัน" หรือ "เลขประจำวัน จันทร์" — เลขมงคลตามวันเกิด · "เลขวันหวยออก" — เลขมงคลของวันออกรางวัล\n• "เลขเดือนเกิด ต.ค." / "เลขปีเกิด 2530" — เลขมงคลตามเดือน/ปีเกิด\n• "ทำนายฝัน งู" หรือ "ฝันเห็นงู" — คำทำนาย + เลขจากความฝัน\n• "ข่าวดัง" หรือ "เลขดัง" — ตีเลขจากข่าวเด่นล่าสุด\n• "ผลหวย" — ผลงวดล่าสุด\n• "ตรวจรางวัล 011781" หรือ "ตรวจรางวัล 48" — ตรวจว่าถูกรางวัลอะไร (เลือกงวดได้)\n• "เลข 48" หรือ "เช็ค 48" — ตรวจว่าเลขนี้ถูกรางวัลงวดล่าสุดไหม + สถิติของเลข\n• "งวด 01/11/26" หรือ "งวดเดือนธันวา" — เลขหรือผลของงวดนั้น / ทุกงวดในเดือน';
+  '• "เลขบน" — 3 ตัวบน 3 เลข · "เลขล่าง" — 2 ตัวล่าง 3 เลข\n• "เลขลอย" (หรือ "เลขลอยบน" / "เลขลอยล่าง") — เลขวิ่งหลักเดียว\n• "3ตัวบน" "3ตัวหน้า" "3ตัวท้าย" "2ตัวบน" "2ตัวล่าง" "4ตัวบน" "5ตัวบน" — ความน่าจะเป็นและสถิติ\n• "เลขประจำวัน" หรือ "เลขประจำวัน จันทร์" — เลขมงคลตามวันเกิด · "เลขวันหวยออก" — เลขมงคลของวันออกรางวัล\n• "วันหวยออก" หรือ "หวยออกวันไหน" — วันออกรางวัลงวดถัดไป\n• "เลขเดือนเกิด ต.ค." / "เลขปีเกิด 2530" — เลขมงคลตามเดือน/ปีเกิด\n• "ทำนายฝัน งู" หรือ "ฝันเห็นงู" — คำทำนาย + เลขจากความฝัน\n• "ข่าวดัง" หรือ "เลขดัง" — ตีเลขจากข่าวเด่นล่าสุด\n• "ผลหวย" — ผลงวดล่าสุด\n• "ตรวจรางวัล 011781" หรือ "ตรวจรางวัล 48" — ตรวจว่าถูกรางวัลอะไร (เลือกงวดได้)\n• "เลข 48" หรือ "เช็ค 48" — ตรวจว่าเลขนี้ถูกรางวัลงวดล่าสุดไหม + สถิติของเลข\n• "งวด 01/11/26" หรือ "งวดเดือนธันวา" — เลขหรือผลของงวดนั้น / ทุกงวดในเดือน';
