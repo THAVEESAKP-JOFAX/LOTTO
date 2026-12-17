@@ -2,7 +2,7 @@
 // ตั้ง Webhook URL ใน LINE Developers เป็น https://<เว็บ>/api/line/webhook
 import { verifySignature, reply, markAsRead } from '../lib/line.mjs';
 import { loadDraws } from '../lib/data.mjs';
-import { picksMessage, resultMessage, checkText, twoDigitMessage, threeDigitMessage, floatMessage, ticketCheckMessage, drawQuickReply, luckyDayMessage, birthMonthMessage, birthYearMessage, newsMessage, dreamMessage, probabilityMessage, PROB_COMMAND_KIND, helpMessage, BIRTH_HELP, TICKET_HELP, HELP_TEXT } from '../../src/lib/line-messages.js';
+import { picksMessage, resultMessage, checkText, twoDigitMessage, threeDigitMessage, topBottomMessage, floatMessage, ticketCheckMessage, drawQuickReply, luckyDayMessage, birthMonthMessage, birthYearMessage, newsMessage, dreamMessage, probabilityMessage, PROB_COMMAND_KIND, helpMessage, BIRTH_HELP, TICKET_HELP, HELP_TEXT } from '../../src/lib/line-messages.js';
 import { getSettings, recordActivity, getActivity } from '../lib/settings.mjs';
 import { loadNews } from '../lib/news.mjs';
 import { parseNumbers } from '../../src/lib/ticket-check.js';
@@ -20,9 +20,9 @@ const NEXT_DRAW_COMMANDS = [
   [/^(เลข3ตัว|3ตัว|เลขสามตัว|สามตัว)$/, (date, draws, s) => [threeDigitMessage(date, draws, s)]],
   [/^(เลขลอยบน|ลอยบน|เลขวิ่งบน|วิ่งบน)$/, (date, draws, s) => [floatMessage('top', date, draws, s)]],
   [/^(เลขลอยล่าง|ลอยล่าง|เลขวิ่งล่าง|วิ่งล่าง)$/, (date, draws, s) => [floatMessage('bottom', date, draws, s)]],
-  // เลขบน = 3 ตัวบน + 2 ตัวบน (ท้ายรางวัลที่ 1) · เลขล่าง = เลขท้าย 2 ตัว
-  [/^(เลขบน|บน|ตัวบน|หวยบน|เลขตัวบน)$/, (date, draws) => [probabilityMessage('top3', draws), probabilityMessage('top2', draws)]],
-  [/^(เลขล่าง|ล่าง|ตัวล่าง|หวยล่าง|เลขตัวล่าง)$/, (date, draws, s) => [twoDigitMessage(date, draws, s), probabilityMessage('bottom2', draws)]],
+  // เลขบน = 3 ตัวบน 3 เลข · เลขล่าง = เลขท้าย 2 ตัว 3 เลข
+  [/^(เลขบน|บน|ตัวบน|หวยบน|เลขตัวบน)$/, (date, draws, s) => [topBottomMessage('top', date, draws, s)]],
+  [/^(เลขล่าง|ล่าง|ตัวล่าง|หวยล่าง|เลขตัวล่าง)$/, (date, draws, s) => [topBottomMessage('bottom', date, draws, s)]],
   [/^(เลขลอย|ลอย|เลขวิ่ง|วิ่ง)$/, (date, draws, s) => [floatMessage('top', date, draws, s), floatMessage('bottom', date, draws, s)]],
 ];
 

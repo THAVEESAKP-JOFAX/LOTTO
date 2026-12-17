@@ -122,6 +122,26 @@ export function twoDigitMessage(drawDate, draws, settings = DEFAULT_SETTINGS) {
   return flex(`เลขท้าย 2 ตัว งวด ${thDate(drawDate)}: ${picks.last2.join(' ')}`, bubble(`เลขท้าย 2 ตัว · งวด ${thDate(drawDate)}`, body));
 }
 
+// คำสั่ง "เลขบน" / "เลขล่าง" — 3 เลขต่องวด
+// เลขล่าง = 3 เลขแรกของเลขท้าย 2 ตัวชุดเดียวกับ "เลขเด็ด" · เลขบน = 3 ตัวบน สุ่มเท่ากันทุกเลข (seed ตามวันที่งวด ถามซ้ำได้เลขเดิม)
+export function topBottomPicks(kind, drawDate, draws, settings = DEFAULT_SETTINGS) {
+  if (kind === 'bottom') return botPicksFor(drawDate, draws, settings).picks.last2.slice(0, 3);
+  const rand = mulberry32(hashSeed('line', drawDate, 'top3'));
+  const out = new Set();
+  while (out.size < 3) out.add(String(Math.floor(rand() * 1000)).padStart(3, '0'));
+  return [...out];
+}
+export function topBottomMessage(kind, drawDate, draws, settings = DEFAULT_SETTINGS) {
+  const nums = topBottomPicks(kind, drawDate, draws, settings);
+  const label = kind === 'top' ? 'เลขบน · 3 ตัวบน' : 'เลขล่าง · 2 ตัวล่าง';
+  const body = [
+    text(nums.join('   '), { color: C.hi, size: '3xl', weight: 'bold', align: 'center', margin: 'lg' }),
+    text(kind === 'top' ? '3 หลักท้ายของรางวัลที่ 1 · โอกาสถูก 1 ใน 1,000 ต่อเลข' : 'เลขท้าย 2 ตัว · โอกาสถูก 1 ใน 100 ต่อเลข',
+      { color: C.muted, size: 'xxs', align: 'center', margin: 'md' }),
+  ];
+  return flex(`${label} งวด ${thDate(drawDate)}: ${nums.join(' ')}`, bubble(`งวด ${thDate(drawDate)}`, body, label));
+}
+
 // คำสั่ง "เลข3ตัว"
 export function threeDigitMessage(drawDate, draws, settings = DEFAULT_SETTINGS) {
   const { picks } = botPicksFor(drawDate, draws, settings);
@@ -408,4 +428,4 @@ export const helpMessage = () => ({
 });
 export const HELP_TEXT =
   'คำสั่ง LOTTO-THAI\n• "เลขเด็ด" — เลขแนะนำจาก LOTTO-THAI สำหรับงวดถัดไป\n• "เลข2ตัว" — เลขท้าย 2 ตัว\n• "เลข3ตัว" — เลขท้าย 3 ตัว + เลขหน้า 3 ตัว\n' +
-  '• "เลขบน" — 3 ตัวบน + 2 ตัวบน · "เลขล่าง" — 2 ตัวล่าง\n• "เลขลอย" (หรือ "เลขลอยบน" / "เลขลอยล่าง") — เลขวิ่งหลักเดียว\n• "3ตัวบน" "3ตัวหน้า" "3ตัวท้าย" "2ตัวบน" "2ตัวล่าง" "4ตัวบน" "5ตัวบน" — ความน่าจะเป็นและสถิติ\n• "เลขประจำวัน" หรือ "เลขประจำวัน จันทร์" — เลขมงคลตามวันเกิด\n• "เลขเดือนเกิด ต.ค." / "เลขปีเกิด 2530" — เลขมงคลตามเดือน/ปีเกิด\n• "ทำนายฝัน งู" หรือ "ฝันเห็นงู" — คำทำนาย + เลขจากความฝัน\n• "ข่าวดัง" หรือ "เลขดัง" — ตีเลขจากข่าวเด่นล่าสุด\n• "ผลหวย" — ผลงวดล่าสุด\n• "ตรวจรางวัล 011781" หรือ "ตรวจรางวัล 48" — ตรวจว่าถูกรางวัลอะไร (เลือกงวดได้)\n• "เลข 48" หรือ "เช็ค 48" — ตรวจว่าเลขนี้ถูกรางวัลงวดล่าสุดไหม + สถิติของเลข\n• "งวด 01/11/26" หรือ "งวดเดือนธันวา" — เลขหรือผลของงวดนั้น / ทุกงวดในเดือน';
+  '• "เลขบน" — 3 ตัวบน 3 เลข · "เลขล่าง" — 2 ตัวล่าง 3 เลข\n• "เลขลอย" (หรือ "เลขลอยบน" / "เลขลอยล่าง") — เลขวิ่งหลักเดียว\n• "3ตัวบน" "3ตัวหน้า" "3ตัวท้าย" "2ตัวบน" "2ตัวล่าง" "4ตัวบน" "5ตัวบน" — ความน่าจะเป็นและสถิติ\n• "เลขประจำวัน" หรือ "เลขประจำวัน จันทร์" — เลขมงคลตามวันเกิด\n• "เลขเดือนเกิด ต.ค." / "เลขปีเกิด 2530" — เลขมงคลตามเดือน/ปีเกิด\n• "ทำนายฝัน งู" หรือ "ฝันเห็นงู" — คำทำนาย + เลขจากความฝัน\n• "ข่าวดัง" หรือ "เลขดัง" — ตีเลขจากข่าวเด่นล่าสุด\n• "ผลหวย" — ผลงวดล่าสุด\n• "ตรวจรางวัล 011781" หรือ "ตรวจรางวัล 48" — ตรวจว่าถูกรางวัลอะไร (เลือกงวดได้)\n• "เลข 48" หรือ "เช็ค 48" — ตรวจว่าเลขนี้ถูกรางวัลงวดล่าสุดไหม + สถิติของเลข\n• "งวด 01/11/26" หรือ "งวดเดือนธันวา" — เลขหรือผลของงวดนั้น / ทุกงวดในเดือน';
