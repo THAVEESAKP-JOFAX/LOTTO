@@ -401,7 +401,7 @@ export function checkText(draws, raw) {
 }
 
 // ปุ่มคำสั่งใต้ข้อความ "คำสั่ง" — ในกลุ่มไม่มี Rich Menu จึงใช้ปุ่มนี้แทน กดแล้วส่งคำสั่งได้ทันที
-const HELP_BUTTONS = ['เลขเด็ด', 'ผลหวย', 'ตรวจรางวัล', 'เลข2ตัว', 'เลข3ตัว', '3ตัวบน', '2ตัวล่าง', 'เลขลอย', 'ทำนายฝัน', 'เลขประจำวัน', 'ข่าวดัง', 'เลขปีเกิด'];
+const HELP_BUTTONS = ['เลขเด็ด', 'เลขบน', 'เลขล่าง', 'ผลหวย', 'ตรวจรางวัล', 'เลข2ตัว', 'เลข3ตัว', 'เลขลอย', 'ทำนายฝัน', 'เลขประจำวัน', 'ข่าวดัง', 'เลขปีเกิด'];
 export const helpMessage = () => ({
   type: 'text', text: HELP_TEXT,
   quickReply: { items: HELP_BUTTONS.map((t) => ({ type: 'action', action: { type: 'message', label: t, text: t } })) },

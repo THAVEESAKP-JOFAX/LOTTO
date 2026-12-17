@@ -399,7 +399,7 @@ test('Rich Menu 3×2 ครอบเต็มรูป และ "คำสั�
   const { handleEvent } = await import('../netlify/functions/line-webhook.mjs');
   const r = await handleEvent({ type: 'message', source: { type: 'group', groupId: 'C' }, message: { type: 'text', text: 'คำสั่ง' } }, 'https://x', normalizeSettings({}));
   assert.ok(r[0].quickReply.items.length >= 10 && r[0].quickReply.items.length <= 13);
-  assert.ok(r[0].quickReply.items.some((i) => i.action.text === '3ตัวบน'));
+  assert.ok(r[0].quickReply.items.some((i) => i.action.text === 'เลขบน') && r[0].quickReply.items.some((i) => i.action.text === 'เลขล่าง'));
 });
 
 test('/api/admin/rich-menu: ต้องเข้าสู่ระบบ และติดตั้งผ่าน LINE API ด้วย token ใน Netlify', async () => {
