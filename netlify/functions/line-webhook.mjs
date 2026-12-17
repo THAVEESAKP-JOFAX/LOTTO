@@ -49,7 +49,7 @@ export function cleanCommand(message) {
 const MAX_LINES = 12;
 // คำสั่งที่ใช้แนะนำเมื่อพิมพ์ผิด
 const KNOWN_COMMANDS = ['เลขเด็ด', 'เลข2ตัว', 'เลข3ตัว', 'เลขบน', 'เลขล่าง', 'เลขลอย', 'เลขลอยบน', 'เลขลอยล่าง', '3ตัวหน้า', '3ตัวท้าย', '3ตัวบน',
-  '2ตัวบน', '2ตัวล่าง', '4ตัวบน', '5ตัวบน', 'ผลหวย', 'ตรวจรางวัล', 'เลขประจำวัน', 'เลขเดือนเกิด', 'เลขปีเกิด', 'ทำนายฝัน', 'ข่าวดัง', 'คำสั่ง'];
+  '2ตัวบน', '2ตัวล่าง', '4ตัวบน', '5ตัวบน', 'ผลหวย', 'ตรวจรางวัล', 'เลขประจำวัน', 'เลขวันหวยออก', 'เลขเดือนเกิด', 'เลขปีเกิด', 'ทำนายฝัน', 'ข่าวดัง', 'คำสั่ง'];
 const POPULAR = ['เลขเด็ด', 'เลขบน', 'เลขล่าง', 'ผลหวย', 'ตรวจรางวัล', 'เลขลอย', 'ทำนายฝัน', 'คำสั่ง'];
 const editDistance = (a, b) => {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...new Array(b.length).fill(0)]);
@@ -165,6 +165,14 @@ async function handleSingle(ev, siteUrl, settings = null) {
   if (yearCmd) {
     const be = parseBirthYear(yearCmd[1], Number(todayInThailand().slice(0, 4)) + 543);
     return [be ? birthYearMessage(be) : BIRTH_HELP.year];
+  }
+  // เลขมงคลของวันที่ออกรางวัลงวดถัดไป: "เลขวันที่หวยออก", "เลขวันหวยออก", "วันหวยออก"
+  if (/^(?:เลข)?(?:มงคล)?(?:ประจำ)?วัน(?:ที่)?(?:หวย|สลาก|ลอตเตอรี่|ล็อตเตอรี่)?ออก(?:หวย|รางวัล)?$/.test(compact) && /หวย|สลาก|ตเตอรี่|รางวัล/.test(compact)) {
+    const draws = await loadDraws(siteUrl);
+    const date = upcomingDraw(draws.at(-1).date, todayInThailand());
+    const day = dayOf(date);
+    const when = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+    return [luckyDayMessage(day, false, { title: 'เลขมงคลวันหวยออก', subtitle: `งวด ${when} · วัน${day.name}` })];
   }
   // เลขมงคลตามวันเกิด: "เลขประจำวัน" (วันนี้) หรือ "เลขประจำวัน จันทร์"
   const luckyCmd = compact.match(/^(?:เลขประจำวันเกิด|เลขประจำวัน|เลขมงคล|เลขวันเกิด|เลขวัน|วันเกิด)(.*)$/);

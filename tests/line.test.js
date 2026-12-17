@@ -192,6 +192,10 @@ test('webhook: เลข2ตัว / เลข3ตัว / เลขลอยบ
   assert.equal(top.length, 1);
   assert.match(top[0].altText, /^เลขบน · 3 ตัวบน .*: \d{3} \d{3} \d{3}$/);
   assert.deepEqual(await ask('เลขบน'), top); // ถามซ้ำได้เลขเดิม
+  for (const q of ['เลขวันที่หวยออก', 'เลขวันหวยออก', 'วันหวยออก', 'เลขวันออกหวย']) {
+    const r = await ask(q);
+    assert.match(r[0].altText, /^เลขมงคลวันหวยออก · งวด .* · วัน/, q);
+  }
   const bottom = await ask('เลขล่างครับ');
   assert.equal(bottom.length, 1);
   assert.match(bottom[0].altText, /^เลขล่าง · 2 ตัวล่าง .*: \d{2} \d{2} \d{2}$/);
